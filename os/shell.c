@@ -2,6 +2,7 @@
 
 #include "../kernel/io.h"
 #include "../kernel/task.h"
+#include "../kernel/system.h"
 #include "../kernel/signal.h"
 
 #include "../libc/string.h"
@@ -114,8 +115,11 @@ void OS_Shell(void) {
             Kernel_Task_Kill(pid);
         }
         else if_str ("reboot") {
-            errmsg = "Not implemented";
-            goto error;
+            Kernel_System_Software_Reboot();
+            Kernel_IO_PutStringLine("Rebooting...");
+            __builtin_unreachable();
+            // errmsg = "Not implemented";
+            // goto error;
         }
         else if_str ("chmod") {
             if (argc != 2) {

@@ -53,3 +53,5 @@ SECTIONS {
         _rodata_end = ABSOLUTE(.);
     } >dram_seg AT>iram_seg
 }
+
+INCLUDE rom.ld

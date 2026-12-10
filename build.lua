@@ -34,8 +34,8 @@ local options = {
     as = "xtensa-lx106-elf-as ",
     cc = "xtensa-lx106-elf-gcc ",
     ld = "xtensa-lx106-elf-ld ",
-    cflags = "-c -O2 -Wall -Wextra -Werror -ffreestanding ",
-    asflags = " ",
+    cflags = "-c -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -mlongcalls ",
+    asflags = "--longcalls ",
     ldflags = "-T linker.ld "
               .."-nostdlib -nostartfiles -nodefaultlibs ",
 

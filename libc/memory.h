@@ -18,7 +18,6 @@ typedef struct LibC_Memory_HeapBlock {
     struct LibC_Memory_HeapBlock* next;
 } LibC_Memory_HeapBlock;
 
-void* memcpy(void* const, void const* const, uint32_t const);
 void* malloc(uint32_t const);
 void  free(void* const);
 
