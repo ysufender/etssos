@@ -27,7 +27,7 @@ Kernel_Task* Kernel_Task_Create(char const*       const name,
 
     uint32_t *const frame = &Kernel_Task_Stacks[Kernel_Task_Count][KERNEL_TASK_STACK_SIZE / 4 - 20];
 
-    frame[0]  = (uint32_t)(uintptr_t)callback;
+    frame[0]  = (uint32_t)(uintptr_t)Kernel_Task_Exit;
     for (uint8_t i = 1; i <= 14; i++) frame[i] = 0;
     frame[15] = (uint32_t)(uintptr_t)callback;
     for (uint8_t i = 16; i < 20; i++) frame[i] = 0;

@@ -149,9 +149,10 @@
         movi a2, Kernel_Scheduler_Current
         l32i a2, a2, 0
         l32i a1, a2, 0
+        l32i a3, a1, 60
         l32i a0, a1, 0
         addi a1, a1, 80
-        jx a0
+        jx a3
 
     .type _etssos_reset, @function
     _etssos_reset:
