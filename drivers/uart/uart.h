@@ -153,4 +153,7 @@ void    Drivers_UART_SetBaud(uint32_t const);
 void    Drivers_UART_ExhaustOutput(void);
 void    Drivers_UART_Interrupt(void);
 
+void Drivers_UART_TXInterrupt(void);
+void Drivers_UART_DrainPolled(void);
+
 #endif /* _ETSSOS_DRIVERS_UART0_H_ */

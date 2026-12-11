@@ -42,6 +42,10 @@ void Drivers_UART_ExhaustOutput(void) {
             != 0);
 }
 
+void Drivers_UART_DrainPolled(void) {
+    while (!LibC_RingBuffer_Empty(&Drivers_UART0_TXBuf)) Drivers_UART_TXInterrupt();
+}
+
 void Drivers_UART_PutChar(uint8_t const ch) {
     while (!LibC_RingBuffer_Push(&Drivers_UART0_TXBuf, ch));
     DRIVERS_UART0_INT_ENA |= DRIVERS_UART0_INT_ENA_TX_FIFO_EMPTY;

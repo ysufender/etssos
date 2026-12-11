@@ -30,4 +30,7 @@ void     Kernel_IO_Flush(void);
 uint32_t Kernel_IO_GetString(char* const, uint32_t const);
 uint8_t  Kernel_IO_GetChar(void);
 
+void Kernel_IO_PanicBegin(void);
+void Kernel_IO_PanicEnd(void);
+
 #endif /* _ETSSOS_KERNEL_IO_H_ */

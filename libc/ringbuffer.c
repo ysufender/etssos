@@ -5,7 +5,7 @@
 LibC_RingBuffer LibC_RingBuffer_Create(uint16_t const size) {
     return (LibC_RingBuffer){
         .size = size,
-        .data = malloc(size),
+        .data = malloc_(size),
         .head = 0,
         .tail = 0,
     };

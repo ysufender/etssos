@@ -1,0 +1,17 @@
+/*
+ * THIS FILE IS A PART OF THE ETSSOS PROJECT
+ * AND IS LICENSED UNDER THE MIT LICENSE
+ * 
+ * SEE (LICENSE)[/LICENSE] FOR MORE INFORMATION
+ *
+ *
+ * NAME       : kernel/messagequeue.h
+ * DESCRIPTION: Message queue implementation for 8266
+ */
+
+#ifndef _ETSSOS_MESSAGEQUEUE_H_
+#define _ETSSOS_MESSAGEQUEUE_H_
+
+
+
+#endif /* _ETSSOS_MESSAGEQUEUE_H_ */

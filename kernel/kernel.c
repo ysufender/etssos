@@ -29,8 +29,8 @@ void Kernel_Kernel_Main(void) {
     Kernel_Kernel_Panic_Unreachable();
 }
 
-void noreturn Kernel_Kernel_Panic_Dump() {
-    uint8_t  cause;
+static void Kernel_Kernel_Panic_Report(void) {
+    uint32_t cause;
     uint32_t addr;
     uint32_t excvaddr;
 
@@ -40,20 +40,36 @@ void noreturn Kernel_Kernel_Panic_Dump() {
         "rsr.excvaddr %2"
         : "=a" (cause), "=a" (addr), "=a" (excvaddr));
 
-    Kernel_IO_PrintFormat("Task: %s\n", Kernel_Scheduler_Current->name);
+    Drivers_UART_DrainPolled();
+    Kernel_IO_PanicBegin();
+
+    if (Kernel_Scheduler_Current) {
+        Kernel_IO_PrintFormat("Task: %s\n", Kernel_Scheduler_Current->name);
+    }
     Kernel_IO_PrintFormat("Address: %x\n", addr);
     Kernel_IO_PrintFormat("Excvaddr: %x\n", excvaddr);
-    Kernel_IO_PrintFormat("Cause: %s\n", cause < 30
+    Kernel_IO_PrintFormat("Cause: %s\n", cause < 40
                                             ? Kernel_Kernel_Panic_CauseStrings[cause]
                                             : "RESERVED");
-    Kernel_IO_PutStringLine("Entering fault loop.");
 
-    Kernel_IO_Flush();
-    if (Kernel_Task_Count > 1) {
-        Kernel_Task_Terminate(Kernel_Scheduler_Current);
-        Kernel_Interrupt_Restore(0);
+    Kernel_IO_PanicEnd();
+    Drivers_UART_DrainPolled();
+}
+
+void noreturn Kernel_Kernel_Panic_Dump(void) {
+    Kernel_Kernel_Panic_Report();
+    while (1);
+}
+
+static void Kernel_Kernel_Panic_Recover(void) {
+    Kernel_Kernel_Panic_Report();
+
+    if (!Kernel_Scheduler_Current || Kernel_Task_Count <= 1) {
+        while (1);
     }
-    while (1) Kernel_Task_Yield();
+
+    Kernel_Scheduler_Current->state = KERNEL_TASK_TERMINATED;
+    Kernel_Scheduler_Tick();
 }
 
 void Kernel_Kernel_Panic(void) {
@@ -68,7 +84,7 @@ void Kernel_Kernel_Panic(void) {
         Kernel_Interrupt_Dispatch();
     }
     else {
-        Kernel_Kernel_Panic_Dump();
+        Kernel_Kernel_Panic_Recover();
     }
 
     Kernel_Interrupt_Restore(ps);
@@ -102,8 +118,7 @@ void Kernel_Kernel_Panic_UserError(void) {
         Kernel_Interrupt_Dispatch();
     }
     else {
-        Kernel_IO_PutStringLine("Panic in userspace code.");
-        Kernel_Kernel_Panic_Dump();
+        Kernel_Kernel_Panic_Recover();
     }
 
     Kernel_Interrupt_Restore(ps);

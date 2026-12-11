@@ -15,16 +15,7 @@ void __init(void) {
     LibC_Memory_HeapHead->next  = 0;
 }
 
-void* memcpy(void* const dest, void const* const src, uint32_t const _size) {
-    uint32_t size = _size;
-    for (; size > 0; size--) {
-        *(char*)(dest + size - 1) = *(char*)(src + size - 1);
-    }
-
-    return dest;
-}
-
-void* malloc(uint32_t const _size) {
+void* malloc_(uint32_t const _size) {
     uint32_t size = _size;
 
     size = (size + 3) & ~3;
@@ -51,7 +42,7 @@ void* malloc(uint32_t const _size) {
     return 0;
 }
 
-void free(void* const ptr) {
+void free_(void* const ptr) {
     if (!ptr) return;
 
     LibC_Memory_HeapBlock* block = (LibC_Memory_HeapBlock*)

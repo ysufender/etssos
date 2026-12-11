@@ -15,6 +15,25 @@ Kernel_IO Kernel_IO_Uart = {
     .stdout = Drivers_UART_PutChar,
 };
 
+static Kernel_Mutex Kernel_IO_SavedMutex;
+
+void Kernel_IO_PanicBegin(void) {
+    Kernel_IO_SavedMutex  = Kernel_IO_Mutex;
+    Kernel_IO_Mutex.owner = Kernel_Scheduler_Current;
+    Kernel_IO_Mutex.count = 1;
+}
+
+void Kernel_IO_PanicEnd(void) {
+    if (Kernel_IO_SavedMutex.owner == Kernel_Scheduler_Current) {
+        Kernel_IO_Mutex.count = 1;
+        Kernel_Mutex_Unlock(&Kernel_IO_Mutex);
+    }
+    else {
+        Kernel_IO_Mutex.owner = Kernel_IO_SavedMutex.owner;
+        Kernel_IO_Mutex.count = Kernel_IO_SavedMutex.count;
+    }
+}
+
 void Kernel_IO_printInt(uint32_t const num) {
     uint32_t tmp = num;
     uint32_t digitCount = 0;

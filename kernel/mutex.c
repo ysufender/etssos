@@ -21,7 +21,7 @@ void Kernel_Mutex_Lock(Kernel_Mutex* const mutex) {
         return;
     }
 
-    Kernel_Mutex_TaskQueue* const node = malloc(sizeof(Kernel_Mutex_TaskQueue));
+    Kernel_Mutex_TaskQueue* const node = malloc_(sizeof(Kernel_Mutex_TaskQueue));
     node->head = Kernel_Scheduler_Current;
     node->tail = 0;
 
@@ -39,7 +39,7 @@ void Kernel_Mutex_Lock(Kernel_Mutex* const mutex) {
 
     while (mutex->owner != Kernel_Scheduler_Current) Kernel_Task_Yield();
 
-    free(node);
+    free_(node);
 }
 
 void Kernel_Mutex_Unlock(Kernel_Mutex* const mutex) {

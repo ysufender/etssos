@@ -18,7 +18,7 @@ typedef struct LibC_Memory_HeapBlock {
     struct LibC_Memory_HeapBlock* next;
 } LibC_Memory_HeapBlock;
 
-void* malloc(uint32_t const);
-void  free(void* const);
+void* malloc_(uint32_t const);
+void  free_(void* const);
 
 #endif /* _ETSSOS_LIBC_MEMORY_H_ */

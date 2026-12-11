@@ -22,10 +22,12 @@ void Kernel_Scheduler_Tick(void) {
     }
 
     Kernel_Task* next = 0;
-    uint8_t priority = 0;
+    uint8_t const start = Kernel_Scheduler_Current
+                        ? Kernel_Scheduler_Current->pid
+                        : Kernel_Task_Count - 1;
 
-    for (uint8_t i = 0; i < Kernel_Task_Count; i++) {
-        Kernel_Task* const task = &Kernel_Task_Pool[i];
+    for (uint8_t i = 1; i <= Kernel_Task_Count; i++) {
+        Kernel_Task* const task = &Kernel_Task_Pool[(start + i) % Kernel_Task_Count];
 
         if (task->state == KERNEL_TASK_SLEEPING
             && Kernel_Timer_Ticks >= task->wakeTick) {
@@ -33,9 +35,8 @@ void Kernel_Scheduler_Tick(void) {
             task->state = KERNEL_TASK_READY;
         }
 
-        if (task->state == KERNEL_TASK_READY
-            && (!next || task->priority > priority)) {
-            priority = task->priority;
+        if ((task->state == KERNEL_TASK_READY || task->state == KERNEL_TASK_RUNNING)
+            && (!next || task->priority > next->priority)) {
             next = task;
         }
     }

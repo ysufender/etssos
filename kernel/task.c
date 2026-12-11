@@ -15,23 +15,22 @@ char const* const Kernel_Task_Status_String[]  = {
 Kernel_Task Kernel_Task_Pool[KERNEL_TASK_MAX_COUNT] = { 0 };
 uint8_t     Kernel_Task_Count                       = 0;
 
-static uint32_t Kernel_Task_Stacks[KERNEL_TASK_MAX_COUNT][KERNEL_TASK_STACK_SIZE / 4] = {0};
+static uint32_t __attribute__((aligned(16))) Kernel_Task_Stacks[KERNEL_TASK_MAX_COUNT][KERNEL_TASK_STACK_SIZE / 4] = {0};
 
 Kernel_Task* Kernel_Task_Create(char const*       const name,
                                 Kernel_Task_Entry const callback,
                                 uint8_t           const priority,
                                 Kernel_IO         const io) {
     if (Kernel_Task_Count >= KERNEL_TASK_MAX_COUNT) {
-        THROW(Kernel_Error_StackOverflow); 
+        THROW(Kernel_Error_StackOverflow);
     }
 
-    uint32_t *const stop  = &Kernel_Task_Stacks[Kernel_Task_Count][KERNEL_TASK_STACK_SIZE / 4 - 1],
-             *const frame = stop - 17;
+    uint32_t *const frame = &Kernel_Task_Stacks[Kernel_Task_Count][KERNEL_TASK_STACK_SIZE / 4 - 20];
 
     frame[0]  = (uint32_t)(uintptr_t)callback;
     for (uint8_t i = 1; i <= 14; i++) frame[i] = 0;
     frame[15] = (uint32_t)(uintptr_t)callback;
-    frame[16] = 0;
+    for (uint8_t i = 16; i < 20; i++) frame[i] = 0;
 
     Kernel_Task* const task = &Kernel_Task_Pool[Kernel_Task_Count];
     task->sp        = frame;
@@ -72,12 +71,12 @@ void Kernel_Task_Sleep(Kernel_Timer_Mode const mode, uint32_t const amount) {
 void Kernel_Task_Yield(void) {
     extern Kernel_Timer* Kernel_Scheduler_Timer;
     Kernel_Scheduler_Timer->counter = Kernel_Scheduler_Timer->alarm;
-    __asm__ volatile ( "waiti 0" );;
+    __asm__ volatile ( "waiti 0" ::: "memory" );
 }
 
 void __attribute__((noreturn)) Kernel_Task_Idle(void) {
     while (1) {
-        __asm__ volatile ( "waiti 0" );;
+        __asm__ volatile ( "waiti 0" ::: "memory" );
     }
 }
 
