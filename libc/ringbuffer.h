@@ -22,10 +22,11 @@ typedef struct LibC_RingBuffer {
 
 #define LibC_RingBuffer_Default (LibC_RingBuffer){ 0, 0, 0, 0 }
 
-LibC_RingBuffer LibC_RingBuffer_Create(uint16_t const);
-uint8_t         LibC_RingBuffer_Push(LibC_RingBuffer* const, uint8_t const);
-uint8_t         LibC_RingBuffer_Pop(LibC_RingBuffer* const, uint8_t* const);
-uint8_t         LibC_RingBuffer_Empty(LibC_RingBuffer* const);
-uint8_t         LibC_RingBuffer_Peek(LibC_RingBuffer* const, uint8_t* const);
+uint8_t LibC_RingBuffer_Create(LibC_RingBuffer* const, uint16_t const);
+uint8_t LibC_RingBuffer_Push(LibC_RingBuffer* const, uint8_t const);
+uint8_t LibC_RingBuffer_Pop(LibC_RingBuffer* const, uint8_t* const);
+uint8_t LibC_RingBuffer_Empty(LibC_RingBuffer* const);
+uint8_t LibC_RingBuffer_Peek(LibC_RingBuffer* const, uint8_t* const);
+void    LibC_RingBuffer_Clear(LibC_RingBuffer* const);
 
 #endif /* _ETSSOS_LIBC_RINGBUFFER_H_ */

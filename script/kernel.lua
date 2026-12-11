@@ -6,6 +6,7 @@ local Efile = require "efile"
 local Common = require "script.common"
 
 local sources = {
+    "messagequeue.c",
     "signal.c",
     "mutex.c",
     "scheduler.c",
@@ -19,6 +20,7 @@ local sources = {
 }
 
 local other = {
+    "kernel/messagequeue.h",
     "kernel/signal.h",
     "kernel/mutex.h",
     "kernel/system.h",

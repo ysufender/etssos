@@ -27,8 +27,8 @@ void Drivers_UART_Init(void) {
                         &  ~(1 << 18); /* Reset TX FIFO */
 
 
-    Drivers_UART0_TXBuf = LibC_RingBuffer_Create(256);
-    Drivers_UART0_RXBuf = LibC_RingBuffer_Create(256);
+    LibC_RingBuffer_Create(&Drivers_UART0_TXBuf, 256);
+    LibC_RingBuffer_Create(&Drivers_UART0_RXBuf, 256);
 }
 
 void Drivers_UART_SetBaud(uint32_t const baud) {

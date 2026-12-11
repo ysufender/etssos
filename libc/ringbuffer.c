@@ -2,13 +2,20 @@
 
 #include "memory.h"
 
-LibC_RingBuffer LibC_RingBuffer_Create(uint16_t const size) {
-    return (LibC_RingBuffer){
+uint8_t LibC_RingBuffer_Create(LibC_RingBuffer* const ctor, uint16_t const size) {
+    uint8_t* const data = (uint8_t*)malloc_(size);
+    if (!data) {
+        return 0;
+    }
+
+    *ctor = (LibC_RingBuffer){
         .size = size,
-        .data = malloc_(size),
+        .data = data,
         .head = 0,
         .tail = 0,
     };
+
+    return 1;
 }
 
 uint8_t LibC_RingBuffer_Push(LibC_RingBuffer* const ring, uint8_t const byte) {
@@ -46,4 +53,10 @@ uint8_t LibC_RingBuffer_Peek(LibC_RingBuffer* const ring, uint8_t* const byte) {
     }
     *byte = ring->data[ring->tail];
     return 1;
+}
+
+void LibC_RingBuffer_Clear(LibC_RingBuffer* const ring) {
+    free_(ring->data);
+    ring->head = ring->tail;
+    ring->size = 0;
 }

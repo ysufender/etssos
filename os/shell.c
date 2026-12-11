@@ -4,9 +4,11 @@
 #include "../kernel/task.h"
 #include "../kernel/system.h"
 #include "../kernel/signal.h"
+#include "../kernel/messagequeue.h"
 
 #include "../libc/string.h"
 #include "../libc/memory.h"
+#include "../libc/ringbuffer.h"
 
 #define if_str(__str__) if (strcmp(__str__, buffer) == 0)
 
@@ -41,13 +43,21 @@ void OS_Shell(void) {
     char const* cmd;
     char const* errmsg;
 
-    while (1) {
+    for (;;) {
         Kernel_IO_PutString("shell@etssos $ ");
         Kernel_IO_GetString(buffer, 128);
         args = buffer;
 
         uint32_t argc = _parse(buffer);
         cmd = _next(&args, &argc);
+
+        LibC_RingBuffer* const ring = Kernel_MessageQueue_Get("user_data");
+        if (ring) {
+            for (uint8_t i = 0; cmd[i]; i++) {
+                LibC_RingBuffer_Push(ring, cmd[i]);
+                Kernel_Task_Yield();
+            }
+        }
 
         if_str ("help") {
             if (argc == 0) {

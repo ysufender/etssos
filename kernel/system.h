@@ -16,6 +16,6 @@ void Kernel_System_Task(void);
 void Kernel_System_Idle(void);
 void Kernel_User_Main(void);
 
-#define Kernel_System_Software_Reboot ((void (*)(void))0x40000080);
+#define Kernel_System_Software_Reboot() ((void (*)(void))0x40000080)();
 
 #endif /* _ETSSOS_KERNEL_SYSTEM_H_ */
