@@ -41,6 +41,8 @@ typedef void (*Kernel_Task_Entry)(void);
 
 #define KERNEL_TASK_MAX_COUNT  16
 #define KERNEL_TASK_STACK_SIZE 1024
+#define KERNEL_TASK_CANARY_WORDS  4
+#define KERNEL_TASK_CANARY        0xDEADC0DEu
 
 extern Kernel_Task Kernel_Task_Pool[KERNEL_TASK_MAX_COUNT];
 extern uint8_t     Kernel_Task_Count;

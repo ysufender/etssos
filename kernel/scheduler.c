@@ -4,7 +4,8 @@
 #include "timer.h"
 
 Kernel_Task* Kernel_Scheduler_Current  = 0;
-uint8_t      Kernel_Scheduler_Switched = 0;
+uint32_t     Kernel_Scheduler_Switched = 0;
+uint16_t     Kernel_Scheduler_StackFaults = 0;
 
 Kernel_Timer* Kernel_Scheduler_Timer;
 
@@ -17,6 +18,20 @@ void Kernel_Scheduler_Init(void) {
 
 void Kernel_Scheduler_Tick(void) {
     Kernel_Scheduler_Switched = 0;
+
+    if (Kernel_Scheduler_Current
+        && Kernel_Scheduler_Current->state == KERNEL_TASK_RUNNING) {
+        Kernel_Task* const cur = Kernel_Scheduler_Current;
+        uint8_t bad = cur->sp < cur->bp + KERNEL_TASK_CANARY_WORDS;
+        for (uint8_t i = 0; !bad && i < KERNEL_TASK_CANARY_WORDS; i++) {
+            bad = cur->bp[i] != KERNEL_TASK_CANARY;
+        }
+        if (bad) {
+            Kernel_Scheduler_StackFaults |= (uint16_t)(1u << cur->pid);
+            cur->state = KERNEL_TASK_TERMINATED;
+        }
+    }
+
     if (Kernel_Task_Count == 1) {
         return;
     }

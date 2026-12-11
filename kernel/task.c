@@ -33,6 +33,10 @@ Kernel_Task* Kernel_Task_Create(char const*       const name,
     for (uint8_t i = 16; i < 20; i++) frame[i] = 0;
 
     Kernel_Task* const task = &Kernel_Task_Pool[Kernel_Task_Count];
+    for (uint8_t i = 0; i < KERNEL_TASK_CANARY_WORDS; i++) {
+        Kernel_Task_Stacks[Kernel_Task_Count][i] = KERNEL_TASK_CANARY;
+    }
+
     task->sp        = frame;
     task->bp        = Kernel_Task_Stacks[Kernel_Task_Count];
     task->stackSize = KERNEL_TASK_STACK_SIZE;
