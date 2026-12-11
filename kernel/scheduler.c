@@ -9,7 +9,7 @@ uint8_t      Kernel_Scheduler_Switched = 0;
 Kernel_Timer* Kernel_Scheduler_Timer;
 
 void Kernel_Scheduler_Init(void) {
-    Kernel_Scheduler_Timer = Kernel_Timer_Create(Kernel_Timer_Mode_Milliseconds, 10, Kernel_Scheduler_Tick);
+    Kernel_Scheduler_Timer = Kernel_Timer_Create(Kernel_Timer_Mode_Milliseconds, 1, Kernel_Scheduler_Tick);
     Kernel_Scheduler_Timer->flags = KERNEL_TIMER_FLAGS_RELOAD
                                   | KERNEL_TIMER_FLAGS_ACTIVE;
     Kernel_Scheduler_Current = 0;

@@ -4,7 +4,6 @@
 #include "../kernel/task.h"
 #include "../kernel/system.h"
 #include "../kernel/signal.h"
-#include "../kernel/messagequeue.h"
 
 #include "../libc/string.h"
 #include "../libc/memory.h"
@@ -50,14 +49,6 @@ void OS_Shell(void) {
 
         uint32_t argc = _parse(buffer);
         cmd = _next(&args, &argc);
-
-        LibC_RingBuffer* const ring = Kernel_MessageQueue_Get("user_data");
-        if (ring) {
-            for (uint8_t i = 0; cmd[i]; i++) {
-                LibC_RingBuffer_Push(ring, cmd[i]);
-                Kernel_Task_Yield();
-            }
-        }
 
         if_str ("help") {
             if (argc == 0) {
